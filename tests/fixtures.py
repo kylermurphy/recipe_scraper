@@ -1,5 +1,15 @@
 """Test fixtures and sample data."""
 
+from pathlib import Path
+
+HTML_DIR = Path(__file__).parent / "html"
+
+
+def load_html(name: str) -> str:
+    """Return a saved page from tests/html/."""
+    return (HTML_DIR / name).read_text(encoding="utf-8")
+
+
 SAMPLE_INSTAGRAM_CAPTION = """
 The BEST banana bread you'll ever make 🍌
 

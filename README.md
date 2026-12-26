@@ -154,6 +154,9 @@ pytest
 pytest --cov  # With coverage
 ```
 
+The tests run offline, against saved pages in `tests/html/`. A test that opens a network connection
+fails.
+
 ### Format code
 
 ```bash
