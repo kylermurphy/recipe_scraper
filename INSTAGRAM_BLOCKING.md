@@ -1,163 +1,79 @@
-# Instagram 401 Blocking Guide
+# When Instagram blocks a request
 
-## The Problem
+Instagram limits automated access, and may refuse a request even for a public post.
+`recipe_scraper` doesn't try to get around this. It makes one attempt, then stops with a message
+saying what happened and what you can do instead.
 
-Instagram actively detects and blocks automated scraping attempts. When you try to fetch a post without authentication or after multiple requests, you'll see:
+## What to do instead
 
-```
-ConnectionException: 401 Unauthorized - "Please wait a few minutes before you try again."
-```
+In the order to try them:
 
-## Why This Happens
+1. **Use the recipe's own website.** Many posts link to one, and those pages usually give a better
+   result:
 
-1. **No authentication** — Requests without login credentials are easily identified as bots
-2. **Rate-limiting** — Multiple requests from the same IP trigger blocking
-3. **IP-based detection** — Instagram flags suspicious IPs
-4. **API changes** — Instagram frequently updates their anti-scraping measures
-
-## Solutions (in order of reliability)
-
-### 1. **Use Instagram Credentials** ⭐ (Most Reliable)
-
-Authenticate with a valid Instagram account:
-
-```python
-from recipe_scraper import get_recipe_from_url
-
-recipe = get_recipe_from_url(
-    "https://www.instagram.com/p/CynRiw7OWi8/",
-    instagram_username="your_username",
-    instagram_password="your_password"
-)
-```
-
-From CLI:
-```bash
-recipe-scraper "https://www.instagram.com/p/CynRiw7OWi8/" \
-    --username your_username \
-    --password your_password
-```
-
-**Important:** Use a real Instagram account (not a fake one). Instagram may ask for 2FA verification.
-
-### 2. **Wait and Retry**
-
-Instagram's rate-limiting cooldown typically lasts:
-- **15-60 minutes** for the initial block
-- **Up to 24 hours** for aggressive repeated attempts
-
-```python
-import time
-time.sleep(600)  # Wait 10 minutes
-recipe = get_recipe_from_url(url)
-```
-
-### 3. **Use a VPN or Different Network**
-
-If your IP is blocked, switch networks:
-```bash
-# On Mac/Linux
-brew install wireguard-go
-# ... configure VPN ...
-recipe-scraper "https://www.instagram.com/p/CynRiw7OWi8/"
-```
-
-### 4. **Use Recipe Websites Instead** ⭐ (Recommended)
-
-Recipe websites don't have Instagram's blocking restrictions:
-
-```python
-# No authentication needed, no blocking, faster extraction
-recipe = get_recipe_from_url("https://cooking.nytimes.com/recipes/...")
-recipe = get_recipe_from_url("https://www.seriouseats.com/recipes/...")
-recipe = get_recipe_from_url("https://www.allrecipes.com/recipe/...")
-```
-
-## How to Avoid Getting Blocked
-
-If you're frequently fetching Instagram posts:
-
-1. **Always use authentication** when possible
-2. **Add delays between requests**:
-   ```python
-   import time
-   for url in urls:
-       recipe = get_recipe_from_url(url, instagram_username="user", instagram_password="pass")
-       time.sleep(5)  # 5 seconds between requests
+   ```bash
+   recipe-scraper "https://example.com/the-recipe"
    ```
 
-3. **Use recipe websites** instead of Instagram
-4. **Rotate accounts** if processing large batches
-5. **Monitor for 401 errors** and back off immediately
+2. **Copy the caption yourself.** Open the post in your browser, copy the caption into a text
+   file, and parse that. This sends nothing to Instagram:
 
-## Error Messages Reference
+   ```python
+   from pathlib import Path
+   from recipe_scraper import get_recipe_from_caption
 
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `401 Unauthorized` | Rate-limited or IP blocked | Wait 15+ min, use credentials, try VPN |
-| `429 Too Many Requests` | Too many requests too fast | Add delays between requests |
-| `Post not found` | Post doesn't exist or is private | Check URL, use private account credentials |
-| `Bad credentials` | Invalid username/password | Check Instagram login credentials |
-| `QueryReturnedNotFoundException` | Post was deleted or is very old | Try different post |
+   caption = Path("caption.txt").read_text(encoding="utf-8")
+   recipe = get_recipe_from_caption(caption, url="https://www.instagram.com/p/ABC123/")
+   recipe.to_markdown("_recipes/")
+   ```
 
-## Instagram Credentials Best Practices
+3. **Wait, then try once more.** Leave at least 15 minutes. A block can last hours, and repeated
+   attempts can extend it.
 
-✅ **DO:**
-- Use your own account
-- Store credentials in environment variables or `.env` file
-- Use distinct passwords for Instagram and other services
-- Keep credentials private
+4. **Log in with your own account.** Some posts are only shown to logged-in users. Logging in
+   isn't guaranteed to work, and Instagram may restrict an account it thinks is automated.
 
-❌ **DON'T:**
-- Hardcode credentials in source code
-- Use fake/bot accounts (get blocked immediately)
-- Share credentials publicly
-- Use credentials for hundreds of requests (looks like abuse)
+   ```bash
+   recipe-scraper "https://www.instagram.com/p/ABC123/" --username <user> --password <pass>
+   ```
 
-## Example with Environment Variables
+   Accounts with two-factor login aren't supported. Don't put a password in source code; read it
+   from an environment variable.
+
+## Messages
+
+Refusals raise `InstagramBlockedError`. It is a `ValueError`, so code that already catches
+`ValueError` keeps working.
+
+| Message starts with | Meaning | What to do |
+| --- | --- | --- |
+| `Instagram blocked the request (401 Unauthorized)` | Blocked or rate-limited | Wait, or copy the caption |
+| `Instagram refused the request (403 Forbidden)` | Blocked | Wait, or copy the caption |
+| `Instagram rate-limited the request (429 Too Many Requests)` | Too many requests | Wait, or copy the caption |
+| `Instagram only shows post … to logged-in users` | Login wall | Log in, or copy the caption |
+| `Instagram answered without the data for post …` | Usually a block | Wait, or copy the caption |
+| `Instagram stopped the request and wants a login or security check` | Session ended or check required | Complete the check in your browser |
+| `Instagram wants a security check for …` | Check required at login | Complete the check in your browser |
+| `Instagram asked for a two-factor code for …` | Two-factor login is on | Copy the caption |
+| `Instagram blocked the login page` | Blocked before login | Wait, or copy the caption |
+
+These are plain `ValueError`s, because Instagram isn't blocking you:
+
+| Message starts with | What to do |
+| --- | --- |
+| `Instagram post not found` | Check the URL; the post may be deleted or private |
+| `Post … has no caption text` | There is no recipe text to read |
+| `Invalid Instagram credentials` | Check the username and password |
+| `Failed to log in to Instagram` | Read the reason after the colon |
+| `Could not reach Instagram to log in`, `Instagram connection error` | Check your connection and try later |
+
+## Handling it in code
 
 ```python
-import os
-from recipe_scraper import get_recipe_from_url
+from recipe_scraper import InstagramBlockedError, get_recipe_from_url
 
-username = os.getenv("INSTAGRAM_USERNAME")
-password = os.getenv("INSTAGRAM_PASSWORD")
-
-recipe = get_recipe_from_url(
-    "https://www.instagram.com/p/CynRiw7OWi8/",
-    instagram_username=username,
-    instagram_password=password
-)
+try:
+    recipe = get_recipe_from_url(url)
+except InstagramBlockedError as exc:
+    print(exc)  # stop here; don't loop and retry
 ```
-
-Run with:
-```bash
-INSTAGRAM_USERNAME=myuser INSTAGRAM_PASSWORD=mypass recipe-scraper <url>
-```
-
-## When to Give Up on Instagram
-
-If you're blocked repeatedly, it's time to:
-
-1. **Switch to recipe websites** — They're faster, more reliable, no blocking
-2. **Save recipes locally** — Copy/paste captions into text files
-3. **Use the browser** — Just view posts manually if needed
-
-Instagram is not a reliable source for automated recipe extraction due to aggressive anti-scraping measures.
-
-## Frequently Asked Questions
-
-**Q: Why doesn't using credentials always work?**
-A: Instagram's session management is complex. Credentials help but don't guarantee access if your IP or account has a history of abuse.
-
-**Q: Can I use a bot account?**
-A: No — Instagram immediately blocks new/bot accounts. Use a real account with a history.
-
-**Q: How long does a 401 block last?**
-A: Usually 15 minutes to 1 hour. Repeated violations can extend it to 24+ hours.
-
-**Q: Is there a way to bypass Instagram's blocking?**
-A: Not reliably. Instagram is actively maintained anti-scraping measures. Focus on legitimate sources (websites with recipes) instead.
-
-**Q: Should I report this as a bug?**
-A: No — this is Instagram's intended behavior to prevent scraping. The module handles errors correctly.
