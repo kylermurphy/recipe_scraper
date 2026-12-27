@@ -71,6 +71,14 @@ class TestRegexParser:
         assert recipe.cook_time is not None
         assert "30" in recipe.cook_time
 
+    def test_cook_step_without_headers(self):
+        """A step starting with "Cook" is kept; a "Cook time" label isn't a step."""
+        recipe = parse_recipe_from_text(
+            "Plain Rice\nCook time: 12 minutes\nCook 12 minutes, covered"
+        )
+        assert recipe.instructions == ["Cook 12 minutes, covered"]
+        assert recipe.cook_time == "12 minutes"
+
     def test_parse_empty_caption(self):
         """Test parsing empty/minimal text."""
         recipe = parse_recipe_from_text("")

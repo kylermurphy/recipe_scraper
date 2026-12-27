@@ -5,7 +5,7 @@ import requests
 
 from recipe_scraper import get_recipe_from_url
 from recipe_scraper.fetchers.website import extract_text_from_html, fetch_website_recipe
-from recipe_scraper.parsers.schema import extract_json_ld_recipe, schema_to_recipe
+from recipe_scraper.parsers.schema import extract_json_ld_recipe
 
 from .fixtures import load_html
 
@@ -79,19 +79,13 @@ class TestSchemaPages:
         assert recipe.servings == "2"
         assert recipe.instructions == ["Toast the bread. Rub it with the cut tomato."]
 
-    @pytest.mark.xfail(strict=True, reason="Parser bug: '@type' given as a list isn't matched")
-    def test_type_as_list(self):
-        assert extract_json_ld_recipe(load_html("list_values.html")) is not None
+    def test_list_values(self, serve):
+        serve("list_values.html")
+        recipe = fetch_website_recipe(PAGE_URL)
 
-    @pytest.mark.xfail(strict=True, reason="Parser bug: list categories are nested inside tags")
-    def test_category_and_cuisine_as_lists(self):
-        recipe = schema_to_recipe(
-            {
-                "name": "Oat Cookies",
-                "recipeCategory": ["Dessert", "Snack"],
-                "recipeCuisine": ["American"],
-            }
-        )
+        assert recipe._source == "schema.org"
+        assert recipe.title == "Oat Cookies"
+        assert recipe.servings == "24"
         assert recipe.tags == ["Dessert", "Snack", "American"]
 
 
@@ -104,6 +98,7 @@ class TestTextPages:
 
         assert recipe._source == "regex"
         assert recipe.title == "Weeknight Lentil Soup"
+        assert recipe.servings == "Serves 4"
         assert recipe.prep_time == "10 minutes"
         assert recipe.cook_time == "35 minutes"
         assert recipe.ingredients == [
@@ -112,23 +107,12 @@ class TestTextPages:
             "4 cups vegetable stock",
             "Salt to taste",
         ]
-        # The last three steps are right; see the expected failure below for the first.
-        assert recipe.instructions[-3:] == [
+        assert recipe.instructions == [
             "Soften the onion in a little oil.",
             "Add the lentils and stock, then simmer until soft.",
             "Blend half of the soup and season.",
         ]
         assert recipe.notes == "Keeps for four days in the fridge."
-
-    @pytest.mark.xfail(strict=True, reason="Parser bug: servings runs on into the next line")
-    def test_servings_stops_at_line_end(self, serve):
-        serve("no_schema.html")
-        assert fetch_website_recipe(PAGE_URL).servings == "Serves 4"
-
-    @pytest.mark.xfail(strict=True, reason="Parser bug: a 'Cook time:' line is read as a step")
-    def test_cook_time_is_not_a_step(self, serve):
-        serve("no_schema.html")
-        assert len(fetch_website_recipe(PAGE_URL).instructions) == 3
 
     def test_page_furniture_is_removed(self):
         text = extract_text_from_html(load_html("no_schema.html"))

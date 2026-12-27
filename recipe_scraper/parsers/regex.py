@@ -54,6 +54,13 @@ _COOKING_VERBS = (
 )
 _RE_COOKING_VERB = re.compile(rf"^\s*(?:{_COOKING_VERBS})\b", re.IGNORECASE)
 
+# "Cook time: 35 minutes" or "Cook: 35 min" is a label, not a step or an ingredient.
+_RE_TIME_LABEL = re.compile(
+    r"^\W*(?:prep(?:aration)?|cook(?:ing)?|bak(?:e|ing)|total)\s*"
+    r"(?:time\b|:\s*\d[\d\s]*(?:hours?|hrs?|minutes?|mins?)\W*$)",
+    re.IGNORECASE,
+)
+
 # ── Time & servings ──────────────────────────────────────────────────────
 _RE_PREP_TIME = re.compile(
     r"prep(?:aration)?\s*(?:time)?\s*[:\-]?\s*"
@@ -74,7 +81,8 @@ _RE_TOTAL_TIME = re.compile(
     re.IGNORECASE,
 )
 _RE_SERVINGS = re.compile(
-    r"(?:serves?|servings?|makes?|yields?|portions?)\s*[:\-]?\s*" r"(\d+(?:[–\-]\d+)?(?:\s*\w+)?)",
+    r"(?:serves?|servings?|makes?|yields?|portions?)\s*[:\-]?\s*"
+    r"(\d+(?:[–\-]\d+)?(?:[ \t]*\w+)?)",
     re.IGNORECASE,
 )
 
@@ -180,6 +188,8 @@ def _segment_caption(caption: str) -> dict:
             current_zone, found_explicit_header = "notes", True
             continue
         if not found_explicit_header:
+            if _RE_TIME_LABEL.match(stripped):
+                continue  # _extract_times reads these from the full text
             if _looks_like_ingredient(stripped):
                 current_zone = "ingredients"
             elif _looks_like_instruction(stripped):
