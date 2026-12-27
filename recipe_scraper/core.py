@@ -82,7 +82,6 @@ class Recipe:
         else:
             base_url = None
 
-
         front_matter = "\n".join(
             [
                 "---",
@@ -107,9 +106,9 @@ class Recipe:
 
         if self.notes:
             wrapped = textwrap.fill(self.notes, width=76)
-            notes_block = "\n## Notes\n\n" + "\n".join(
-                f"> {ln}" for ln in wrapped.splitlines()
-            ) + "\n"
+            notes_block = (
+                "\n## Notes\n\n" + "\n".join(f"> {ln}" for ln in wrapped.splitlines()) + "\n"
+            )
         else:
             notes_block = ""
 

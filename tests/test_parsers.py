@@ -2,8 +2,6 @@
 
 import json
 
-import pytest
-
 from recipe_scraper.parsers.regex import parse_recipe_from_text
 from recipe_scraper.parsers.schema import extract_json_ld_recipe, schema_to_recipe
 from recipe_scraper.utils import parse_iso_duration
@@ -72,6 +70,15 @@ class TestRegexParser:
         assert "15" in recipe.prep_time
         assert recipe.cook_time is not None
         assert "30" in recipe.cook_time
+
+    def test_cook_step_without_headers(self):
+        """A step starting with "Cook" is kept; a "Cook time" label isn't a step."""
+        recipe = parse_recipe_from_text(
+            "Plain Rice\n1 cup rice\nCook time: 12 minutes\nCook 12 minutes, covered"
+        )
+        assert recipe.ingredients == ["1 cup rice"]
+        assert recipe.instructions == ["Cook 12 minutes, covered"]
+        assert recipe.cook_time == "12 minutes"
 
     def test_parse_empty_caption(self):
         """Test parsing empty/minimal text."""

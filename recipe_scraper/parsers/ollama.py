@@ -2,7 +2,6 @@
 
 import json
 import re
-from typing import Optional
 
 import requests
 
@@ -75,9 +74,7 @@ def parse_recipe_with_ollama(
         response = requests.post(endpoint, json=payload, timeout=timeout)
         response.raise_for_status()
     except requests.exceptions.ConnectionError:
-        logger.warning(
-            f"Could not connect to Ollama at {ollama_url}. Falling back to regex."
-        )
+        logger.warning(f"Could not connect to Ollama at {ollama_url}. Falling back to regex.")
         recipe = parse_recipe_from_text(caption)
         recipe._source = "regex_fallback"
         return recipe

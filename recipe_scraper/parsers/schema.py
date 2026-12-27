@@ -11,6 +11,17 @@ from ..utils import get_logger, parse_iso_duration
 logger = get_logger("parsers.schema")
 
 
+def _as_list(value) -> list:
+    """Schema.org allows one value or a list of them; always return a list."""
+    if not value:
+        return []
+    return value if isinstance(value, list) else [value]
+
+
+def _is_recipe(node) -> bool:
+    return isinstance(node, dict) and "Recipe" in _as_list(node.get("@type"))
+
+
 def extract_json_ld_recipe(html: str) -> Optional[dict]:
     """
     Find and return schema.org Recipe JSON-LD from HTML.
@@ -47,7 +58,7 @@ def extract_json_ld_recipe(html: str) -> Optional[dict]:
                     continue
 
                 # Top-level Recipe
-                if item.get("@type") == "Recipe":
+                if _is_recipe(item):
                     logger.debug("Found Recipe in JSON-LD")
                     return item
 
@@ -56,7 +67,7 @@ def extract_json_ld_recipe(html: str) -> Optional[dict]:
                     graph = item["@graph"]
                     if isinstance(graph, list):
                         for node in graph:
-                            if isinstance(node, dict) and node.get("@type") == "Recipe":
+                            if _is_recipe(node):
                                 logger.debug("Found Recipe in @graph")
                                 return node
 
@@ -116,14 +127,11 @@ def schema_to_recipe(data: dict) -> Recipe:
     if isinstance(keywords, str):
         tags = [k.strip() for k in keywords.split(",") if k.strip()]
     elif isinstance(keywords, list):
-        tags = keywords
+        tags = list(keywords)
 
-    category = data.get("recipeCategory")
-    cuisine = data.get("recipeCuisine")
-    if category and category not in tags:
-        tags.append(category)
-    if cuisine and cuisine not in tags:
-        tags.append(cuisine)
+    for tag in _as_list(data.get("recipeCategory")) + _as_list(data.get("recipeCuisine")):
+        if tag not in tags:
+            tags.append(tag)
 
     # ── Servings ──────────────────────────────────────────────────────────
     servings = data.get("recipeYield")

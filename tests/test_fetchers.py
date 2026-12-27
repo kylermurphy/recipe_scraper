@@ -1,7 +1,5 @@
 """Tests for recipe_scraper.fetchers."""
 
-import pytest
-
 from recipe_scraper.fetchers.website import extract_text_from_html
 
 from .fixtures import SAMPLE_HTML_NO_SCHEMA, SAMPLE_HTML_WITH_SCHEMA

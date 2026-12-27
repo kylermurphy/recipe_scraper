@@ -46,9 +46,7 @@ examples:
     parser.add_argument(
         "--ollama-url", metavar="URL", help="Ollama server URL, e.g. http://localhost:11434"
     )
-    parser.add_argument(
-        "--ollama-model", metavar="MODEL", help="Ollama model, e.g. llama3.1:8b"
-    )
+    parser.add_argument("--ollama-model", metavar="MODEL", help="Ollama model, e.g. llama3.1:8b")
     parser.add_argument(
         "--ollama-timeout",
         metavar="SECS",

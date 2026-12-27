@@ -37,22 +37,25 @@ pip install git+https://github.com/yourusername/recipe_scraper.git
 429 Too Many Requests
 ```
 
-**Solutions:**
+When that happens, `recipe_scraper` makes one attempt, stops, and raises `InstagramBlockedError`
+(a `ValueError`) saying what happened. It doesn't retry or try to get around the block. What you
+can do:
 
-1. **Use Instagram credentials** (most reliable):
+1. **Use the recipe's own website** if the post links to one (recommended).
+
+2. **Copy the caption yourself.** Open the post in your browser, copy the caption, and parse it:
    ```python
-   recipe = get_recipe_from_url(
-       "https://www.instagram.com/p/ABC123/",
-       instagram_username="your_username",
-       instagram_password="your_password"
-   )
+   from recipe_scraper import get_recipe_from_caption
+
+   recipe = get_recipe_from_caption(caption, url="https://www.instagram.com/p/ABC123/")
    ```
 
-2. **Wait a few minutes** before retrying (Instagram's rate-limit cooldown)
+3. **Wait** at least 15 minutes before trying again.
 
-3. **Use a VPN or different network** to avoid IP-based blocking
+4. **Log in with your own account** (`--username` / `--password`). This isn't guaranteed to work,
+   and accounts with two-factor login aren't supported.
 
-4. **Use recipe websites instead** (recommended) — they don't have these restrictions
+See [INSTAGRAM_BLOCKING.md](INSTAGRAM_BLOCKING.md) for each error and what to do about it.
 
 ## Quick Start
 
@@ -153,6 +156,9 @@ pip install -e ".[dev]"
 pytest
 pytest --cov  # With coverage
 ```
+
+The tests run offline, against saved pages in `tests/html/`. A test that opens a network connection
+fails.
 
 ### Format code
 

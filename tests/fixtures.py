@@ -1,5 +1,15 @@
 """Test fixtures and sample data."""
 
+from pathlib import Path
+
+HTML_DIR = Path(__file__).parent / "html"
+
+
+def load_html(name: str) -> str:
+    """Return a saved page from tests/html/."""
+    return (HTML_DIR / name).read_text(encoding="utf-8")
+
+
 SAMPLE_INSTAGRAM_CAPTION = """
 The BEST banana bread you'll ever make 🍌
 
@@ -81,17 +91,17 @@ SAMPLE_HTML_NO_SCHEMA = """
 <body>
   <nav>Navigation stuff</nav>
   <h1>Quick Pasta</h1>
-  
+
   <h2>Ingredients</h2>
   - 200g pasta
   - 400g tomatoes
   - 3 cloves garlic
-  
+
   <h2>Instructions</h2>
   1. Boil water
   2. Cook pasta
   3. Toss with sauce
-  
+
   <footer>Footer content</footer>
 </body>
 </html>

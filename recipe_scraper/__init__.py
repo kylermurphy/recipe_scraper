@@ -40,13 +40,14 @@ Quick start
 from typing import Optional
 
 from .core import Recipe
-from .fetchers import fetch_instagram_caption, fetch_website_recipe
+from .fetchers import InstagramBlockedError, fetch_instagram_caption, fetch_website_recipe
 from .parsers.ollama import parse_recipe_with_ollama
 from .parsers.regex import parse_recipe_from_text
 
 __version__ = "0.1.0"
 __author__ = "Your Name"
 __all__ = [
+    "InstagramBlockedError",
     "Recipe",
     "get_recipe_from_url",
     "get_recipe_from_caption",
@@ -116,7 +117,7 @@ def get_recipe_from_url(
         else:
             recipe = parse_recipe_from_text(caption)
     else:
-        recipe =fetch_website_recipe(url, ollama_url, ollama_model, ollama_timeout)
+        recipe = fetch_website_recipe(url, ollama_url, ollama_model, ollama_timeout)
 
     recipe.src_url = url
     return recipe
