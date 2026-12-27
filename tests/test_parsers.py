@@ -2,8 +2,6 @@
 
 import json
 
-import pytest
-
 from recipe_scraper.parsers.regex import parse_recipe_from_text
 from recipe_scraper.parsers.schema import extract_json_ld_recipe, schema_to_recipe
 from recipe_scraper.utils import parse_iso_duration

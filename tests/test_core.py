@@ -1,9 +1,6 @@
 """Tests for recipe_scraper.core."""
 
-from pathlib import Path
 from tempfile import TemporaryDirectory
-
-import pytest
 
 from recipe_scraper.core import Recipe
 

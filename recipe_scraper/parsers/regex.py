@@ -20,8 +20,7 @@ _HEADER_INSTRUCTION = re.compile(
     re.IGNORECASE,
 )
 _HEADER_NOTE = re.compile(
-    r"^\W*(notes?|tips?|tricks?|variations?|storage|"
-    r"make.?ahead|substitutions?)\W*$",
+    r"^\W*(notes?|tips?|tricks?|variations?|storage|" r"make.?ahead|substitutions?)\W*$",
     re.IGNORECASE,
 )
 
@@ -67,8 +66,7 @@ _RE_COOK_TIME = re.compile(
     re.IGNORECASE,
 )
 _RE_BAKE_TIME = re.compile(
-    r"(?:bake|cook|roast|fry|simmer)\s+for\s+"
-    r"(\d+(?:[–\-]\d+)?\s*(?:hour|hr|minute|min)s?)",
+    r"(?:bake|cook|roast|fry|simmer)\s+for\s+" r"(\d+(?:[–\-]\d+)?\s*(?:hour|hr|minute|min)s?)",
     re.IGNORECASE,
 )
 _RE_TOTAL_TIME = re.compile(
@@ -76,8 +74,7 @@ _RE_TOTAL_TIME = re.compile(
     re.IGNORECASE,
 )
 _RE_SERVINGS = re.compile(
-    r"(?:serves?|servings?|makes?|yields?|portions?)\s*[:\-]?\s*"
-    r"(\d+(?:[–\-]\d+)?(?:\s*\w+)?)",
+    r"(?:serves?|servings?|makes?|yields?|portions?)\s*[:\-]?\s*" r"(\d+(?:[–\-]\d+)?(?:\s*\w+)?)",
     re.IGNORECASE,
 )
 
