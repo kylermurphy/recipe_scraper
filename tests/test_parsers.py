@@ -74,8 +74,9 @@ class TestRegexParser:
     def test_cook_step_without_headers(self):
         """A step starting with "Cook" is kept; a "Cook time" label isn't a step."""
         recipe = parse_recipe_from_text(
-            "Plain Rice\nCook time: 12 minutes\nCook 12 minutes, covered"
+            "Plain Rice\n1 cup rice\nCook time: 12 minutes\nCook 12 minutes, covered"
         )
+        assert recipe.ingredients == ["1 cup rice"]
         assert recipe.instructions == ["Cook 12 minutes, covered"]
         assert recipe.cook_time == "12 minutes"
 
